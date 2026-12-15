@@ -29,11 +29,11 @@
 
 <main>
 <section class="s" id="ringkasan"><div class="wrap">
-<h2>Pada data dan resep ini, skor ketiga model tidak dapat dibedakan; biaya komputasi yang berbeda</h2>
-<p class="lead">Tiga arsitektur dari tiga keluarga dilatih dengan satu resep yang sama pada 34.408 crop kendaraan InaTRC, lalu dievaluasi dengan macro-F1 dan interval kepercayaan cluster bootstrap. Semua angka di halaman ini diambil dari output notebook yang sudah dijalankan.</p>
+<h2>Ketiga arsitektur tidak terbedakan oleh macro-F1 dan jauh di atas baseline; kesalahan mengumpul pada truk bertetangga</h2>
+<p class="lead">Tiga arsitektur dari tiga keluarga dibandingkan dengan satu resep yang sama pada 34.408 crop kendaraan InaTRC. Frame berurutan hampir identik, sehingga kebocoran data diperiksa lebih dulu dan data dibagi per blok waktu. Semua angka di halaman ini diambil dari output notebook yang sudah dijalankan.</p>
 <div class="grid3">
-<div><span class="num">0,78–0,81</span><h3>Tidak ada model yang terbukti terbaik</h3><p>Macro-F1 uji ketiga model. Semua interval kepercayaan selisih berpasangan memuat nol. DeiT III-S setara dengan latensi terendah (1,03 ms).</p></div>
-<div><span class="num">−0,031</span><h3>Pembobotan kelas tidak membantu</h3><p>Pada ConvNeXt-T macro-F1 turun dari 0,801 ke 0,770 (CI 95% −0,056 ; −0,008). Recall G3 dan G4 naik, G2 dan G5 turun.</p></div>
+<div><span class="num">+0,51</span><h3>Model belajar lebih dari ukuran kotak</h3><p>Macro-F1 uji 0,78–0,81 melawan 0,29 pada Random Forest berbasis ukuran kotak (CI 95% selisih 0,449 ; 0,564).</p></div>
+<div><span class="num">0,78–0,81</span><h3>Pembeda ketiga model adalah biaya komputasi</h3><p>Semua interval kepercayaan selisih berpasangan memuat nol. DeiT III-S paling ringan: 21,7 juta parameter dan latensi 1,03 ms.</p></div>
 <div><span class="num">0,37 → 0,80</span><h3>Ukuran crop membatasi golongan truk</h3><p>Recall G3 naik seiring ukuran crop. Ini konsisten dengan resolusi sebagai pembatas, tetapi belum membuktikannya.</p></div>
 </div>
 <div class="warn"><b>Cakupan.</b> Hanya klasifikasi crop dari kotak anotasi (deteksi tidak diteliti), satu dataset (satu kamera, satu hari), tiga model berukuran kecil dengan bobot awal ImageNet-1k, satu resep latih tanpa penyetelan. Hasil tidak boleh digeneralisasi di luar itu.</div>
