@@ -1,0 +1,4 @@
+model_a,model_b,selisih_macro_f1,ci95_low,ci95_high
+ConvNeXt-T,DeiT3-S,-0.025,-0.054,0.004
+ConvNeXt-T,SwinV2-T,-0.006,-0.029,0.017
+DeiT3-S,SwinV2-T,0.019,-0.013,0.05

@@ -1,0 +1,4 @@
+model,parameter_juta,input_px,latensi_ms_per_gambar,menit_latih_per_run
+DeiT3-S,21.7,224,1.03,12.1
+ConvNeXt-T,27.8,224,1.57,17
+SwinV2-T,27.6,256,3.65,38.6
