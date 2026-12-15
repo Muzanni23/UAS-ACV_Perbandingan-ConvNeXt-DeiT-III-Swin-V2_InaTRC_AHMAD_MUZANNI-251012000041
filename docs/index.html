@@ -29,11 +29,11 @@
 
 <main>
 <section class="s" id="ringkasan"><div class="wrap">
-<h2>Ketiga arsitektur tidak terbedakan oleh macro-F1 dan jauh di atas baseline; kesalahan mengumpul pada truk bertetangga</h2>
+<h2>Selisih macro-F1 antar ketiga arsitektur tidak signifikan, dan ketiganya jauh di atas baseline; kesalahan mengumpul pada truk bertetangga</h2>
 <p class="lead">Tiga arsitektur dari tiga keluarga dibandingkan dengan satu resep yang sama pada 34.408 crop kendaraan InaTRC. Frame berurutan hampir identik, sehingga kebocoran data diperiksa lebih dulu dan data dibagi per blok waktu. Semua angka di halaman ini diambil dari output notebook yang sudah dijalankan.</p>
 <div class="grid3">
 <div><span class="num">+0,51</span><h3>Model belajar lebih dari ukuran kotak</h3><p>Macro-F1 uji 0,78–0,81 melawan 0,29 pada Random Forest berbasis ukuran kotak (CI 95% selisih 0,449 ; 0,564).</p></div>
-<div><span class="num">0,78–0,81</span><h3>Pembeda ketiga model adalah biaya komputasi</h3><p>Semua interval kepercayaan selisih berpasangan memuat nol. DeiT III-S paling ringan: 21,7 juta parameter dan latensi 1,03 ms.</p></div>
+<div><span class="num">0,78–0,81</span><h3>Pembeda ketiga model adalah biaya komputasi</h3><p>Semua interval kepercayaan selisih berpasangan memuat nol, sehingga selisihnya tidak signifikan secara statistik. DeiT III-S paling ringan: 21,7 juta parameter dan latensi 1,03 ms.</p></div>
 <div><span class="num">0,37 → 0,80</span><h3>Ukuran crop membatasi golongan truk</h3><p>Recall G3 naik seiring ukuran crop. Ini konsisten dengan resolusi sebagai pembatas, tetapi belum membuktikannya.</p></div>
 </div>
 <div class="warn"><b>Cakupan.</b> Hanya klasifikasi crop dari kotak anotasi (deteksi tidak diteliti), satu dataset (satu kamera, satu hari), tiga model berukuran kecil dengan bobot awal ImageNet-1k, satu resep latih tanpa penyetelan. Hasil tidak boleh digeneralisasi di luar itu.</div>
@@ -108,7 +108,7 @@
 <section class="s" id="kesimpulan"><div class="wrap">
 <h2>Kesimpulan: skor tidak membedakan model, biaya yang membedakan</h2>
 <ol class="steps">
-<li><b>Perbandingan model.</b> Pada data dan resep ini, ketiga model tidak dapat dibedakan dalam macro-F1 (semua interval selisih memuat nol). Bila skor setara, DeiT III-S memiliki latensi terendah dan jumlah parameter paling sedikit, tetapi catatan perbedaan input (224 vs 256 px) tetap berlaku.</li>
+<li><b>Perbandingan model.</b> Pada data dan resep ini, selisih macro-F1 antar ketiga model tidak signifikan secara statistik (semua interval selisih memuat nol). Karena skornya tidak terpisahkan, DeiT III-S memiliki latensi terendah dan jumlah parameter paling sedikit, tetapi catatan perbedaan input (224 vs 256 px) tetap berlaku.</li>
 <li><b>Baseline.</b> Selisih terhadap baseline ukuran kotak (+0,51) jauh melampaui ketidakpastian, sehingga model memakai informasi visual di luar ukuran kotak.</li>
 <li><b>Pembatas utama.</b> Kesalahan terkonsentrasi pada golongan truk bertetangga dan menurun pada crop yang lebih besar. Ini konsisten dengan resolusi sebagai pembatas, belum terbukti sebagai penyebab.</li>
 <li><b>Pembobotan kelas.</b> Tidak meningkatkan macro-F1 pada ConvNeXt-T; kesalahan berpindah antar golongan.</li>
