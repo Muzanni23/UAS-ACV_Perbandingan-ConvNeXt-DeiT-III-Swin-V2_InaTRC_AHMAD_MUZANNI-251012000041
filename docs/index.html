@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConvNeXt vs DeiT III vs Swin V2 pada InaTRC · AHMAD MUZANNI 251012000041</title>
+<meta name="description" content="Perbandingan ConvNeXt, DeiT III, dan Swin V2 pada klasifikasi golongan kendaraan gerbang tol (dataset InaTRC): hasil interaktif, notebook, laporan, dan data. UAS Advanced Computer Vision, UNPAM.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="bar" aria-label="Navigasi"><div class="wrap">
+<b>InaTRC · ACV</b>
+<a href="#ringkasan">Ringkasan</a><a href="#metode">Data dan metode</a><a href="#kebocoran">Desain split</a><a href="#hasil">Hasil</a><a href="#galat">Pembahasan</a><a href="#kesimpulan">Kesimpulan</a><a href="#reproduksi">Reproduksi</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<p class="meta">Ujian Akhir Semester · Advanced Computer Vision · Magister Teknik Informatika, Universitas Pamulang</p>
+<h1>Perbandingan ConvNeXt, DeiT III, dan Swin V2 pada Klasifikasi Golongan Kendaraan Gerbang Tol pada Dataset InaTRC</h1>
+<div class="who"><span>Penyusun</span><b>AHMAD MUZANNI</b><span>NIM</span><b>251012000041</b><span>Dosen</span><b>Dr. Arya Adhyaksa Waskita</b></div>
+<div class="links">
+<a href="https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041/blob/main/notebooks/UAS_ACV_InaTRC.ipynb">Notebook (.ipynb)</a>
+<a href="https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041/tree/main/laporan">Laporan akademik</a>
+<a href="https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041/tree/main/presentasi">Presentasi (PPT)</a>
+<a href="https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041/tree/main/data">Dataset</a>
+<a href="https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041">Repositori GitHub</a>
+</div></div></header>
+
+<main>
+<section class="s" id="ringkasan"><div class="wrap">
+<h2>Pada data dan resep ini, skor ketiga model tidak dapat dibedakan; biaya komputasi yang berbeda</h2>
+<p class="lead">Tiga arsitektur dari tiga keluarga dilatih dengan satu resep yang sama pada 34.408 crop kendaraan InaTRC, lalu dievaluasi dengan macro-F1 dan interval kepercayaan cluster bootstrap. Semua angka di halaman ini diambil dari output notebook yang sudah dijalankan.</p>
+<div class="grid3">
+<div><span class="num">0,78–0,81</span><h3>Tidak ada model yang terbukti terbaik</h3><p>Macro-F1 uji ketiga model. Semua interval kepercayaan selisih berpasangan memuat nol. DeiT III-S setara dengan latensi terendah (1,03 ms).</p></div>
+<div><span class="num">−0,031</span><h3>Pembobotan kelas tidak membantu</h3><p>Pada ConvNeXt-T macro-F1 turun dari 0,801 ke 0,770 (CI 95% −0,056 ; −0,008). Recall G3 dan G4 naik, G2 dan G5 turun.</p></div>
+<div><span class="num">0,37 → 0,80</span><h3>Ukuran crop membatasi golongan truk</h3><p>Recall G3 naik seiring ukuran crop. Ini konsisten dengan resolusi sebagai pembatas, tetapi belum membuktikannya.</p></div>
+</div>
+<div class="warn"><b>Cakupan.</b> Hanya klasifikasi crop dari kotak anotasi (deteksi tidak diteliti), satu dataset (satu kamera, satu hari), tiga model berukuran kecil dengan bobot awal ImageNet-1k, satu resep latih tanpa penyetelan. Hasil tidak boleh digeneralisasi di luar itu.</div>
+</div></section>
+
+
+<section class="s" id="metode"><div class="wrap">
+<h2>Tiga arsitektur dibandingkan dengan satu resep yang sama pada crop kendaraan</h2>
+<p class="lead">Pertanyaan yang diuji: apakah ConvNeXt-T, DeiT III-S, dan SwinV2-T berbeda secara terukur dalam macro-F1 pada klasifikasi golongan kendaraan, dan apa yang membatasi akurasi pada golongan truk. Kebocoran antar-frame diperiksa dulu karena menentukan cara membagi data.</p>
+<div class="two">
+<div><h3 style="font-size:20px;margin:0 0 6px">Data</h3>
+<table class="tb"><tbody>
+<tr><td>Dataset</td><td>InaTRC: 3.250 frame kamera lalu lintas jalan tol, label YOLO</td></tr>
+<tr><td>Objek</td><td>34.408 kotak kendaraan, dipotong menjadi crop</td></tr>
+<tr><td>Kelas</td><td>G1 non-truk · G2 truk 2 gandar · G3 truk 3 gandar · G4 truk 4 gandar · G5 truk ≥5 gandar</td></tr>
+<tr><td>Ketimpangan</td><td>G1 60,26% sampai G4 1,20%</td></tr>
+</tbody></table></div>
+<div><h3 style="font-size:20px;margin:0 0 6px">Model dan pelatihan</h3>
+<table class="tb"><tbody>
+<tr><td>Model</td><td>ConvNeXt-T, DeiT III-S, SwinV2-T (bobot awal ImageNet-1k, pustaka timm)</td></tr>
+<tr><td>Resep</td><td>8 epoch, batch 64, AdamW lr 1e-4, weight decay 0,05, presisi campuran fp16</td></tr>
+<tr><td>Ulangan</td><td>3 seed per model (0, 1, 2)</td></tr>
+<tr><td>Pembanding</td><td>Random Forest pada ukuran kotak; ConvNeXt-T dengan pembobotan kelas</td></tr>
+</tbody></table></div>
+</div>
+<div class="two" style="margin-top:28px">
+<div><h3 style="font-size:20px;margin:0 0 6px">Evaluasi</h3>
+<p class="cap" style="font-size:17px;color:var(--ink)">Metrik utama macro-F1, karena akurasi didominasi G1. Interval kepercayaan 95% memakai cluster bootstrap (1.000 resampel, klaster 10 frame berurutan) agar frame yang mirip tidak dihitung sebagai sampel bebas. Dua model dinyatakan berbeda hanya bila interval selisih berpasangannya tidak memuat nol.</p></div>
+<div><h3 style="font-size:20px;margin:0 0 6px">Dua protokol</h3>
+<p class="cap" style="font-size:17px;color:var(--ink)"><b>Split blok</b> (utama): frame dibagi dalam blok 40 frame berurutan dengan penyangga 10 frame. <b>Split resmi</b> (pembanding): 2.600 / 325 / 325 acak dari penyedia dataset. Alasan pemilihan dijelaskan di bagian berikut.</p></div>
+</div>
+</div></section>
+
+<section class="s" id="kebocoran"><div class="wrap">
+<h2>Desain split: frame bertetangga hampir identik, sehingga split resmi berpotensi bocor</h2>
+<p class="lead">Nomor gambar InaTRC berurutan menurut waktu. Pada split resmi, kendaraan yang sama dapat muncul di data latih dan data uji. Karena itu protokol utama memakai split blok, dan split resmi dilaporkan sebagai pembanding.</p>
+<div class="two">
+<div class="fig"><img class="f" src="fig/frame-berurutan.jpg" alt="Empat frame CCTV bernomor berurutan dengan cap waktu 15:21:33 sampai 15:21:40. Frame 1 dan 4 masuk data validasi, frame 2 dan 3 masuk data latih." width="1329" height="960" loading="lazy"><p class="cap">Empat frame berurutan (15:21:33–15:21:40). Frame 1 dan 4 masuk validasi, frame 2 dan 3 masuk latih, padahal kendaraan yang sama masih tampak.</p></div>
+<div class="note"><span class="num">5,1 <small style="font-size:26px;color:var(--mut)">vs</small> 32,8</span><p>Selisih piksel median antara dua frame berurutan dan dua frame acak. Jarak nomor median dari gambar validasi atau uji ke gambar latih terdekat: 1 (maksimum 3).</p>
+<div class="row"><b>Bukti tidak langsung</b><p>Identitas kendaraan tidak dilabeli, sehingga kemiripan frame diukur lewat selisih piksel dan jarak nomor.</p></div></div>
+</div>
+<div class="fig" id="c-stack"><p class="cap" style="margin:0 0 12px"><b style="color:var(--ink)">Ilustrasi.</b> Pada split acak, frame bertetangga jatuh ke bagian berbeda (garis merah). Pada split blok, 82 blok berisi 40 frame masing-masing masuk ke satu bagian, dengan penyangga 10 frame; 290 gambar (8,9%) dibuang.</p></div>
+<div class="fig"><img class="f" src="fig/timeline-split.png" alt="Penugasan 3.250 frame ke latih, validasi, uji, dan dibuang pada split resmi (acak) dan split blok" width="1389" height="208" loading="lazy"><p class="cap">Penugasan aktual 3.250 frame pada kedua protokol, dari notebook. Warna latih, validasi, uji, dan dibuang mengikuti legenda gambar.</p></div>
+<div class="fig"><h3 style="font-size:20px;margin:0 0 4px">Apakah kebocoran mempengaruhi skor? Tidak terdeteksi.</h3>
+<table class="tb"><thead><tr><th>Model</th><th>Split resmi</th><th>Split blok</th><th>Selisih (resmi − blok)</th></tr></thead><tbody id="leak-rows"></tbody></table>
+<p class="cap">Rata-rata tiga model: 0,786 (resmi) vs 0,796 (blok). Data uji kedua protokol berbeda dan G4 hanya 37 crop pada split blok; interval kepercayaan tiap skor selebar sekitar 0,10, sehingga selisih kecil tidak dapat dibedakan dari derau. Yang tidak terdeteksi adalah pengaruhnya pada skor, bukan kemiripan frame.</p></div>
+</div></section>
+
+<section class="s" id="hasil"><div class="wrap">
+<h2>Macro-F1 ketiga model saling menutupi; ketiganya jauh di atas baseline ukuran kotak</h2>
+<p class="lead">Arahkan kursor ke baris untuk melihat F1 per golongan. Titik putih pada ConvNeXt-T berbobot menandai pelatihan dengan pembobotan kelas.</p>
+<div class="fig"><div id="c-forest"></div></div><div class="note flat" id="c-forest-note"></div>
+<div class="fig"><h3 style="font-size:20px;margin:0 0 6px">Selisih berpasangan</h3><div id="c-diff"></div><p class="cap">Dua model dianggap berbeda hanya jika interval kepercayaan selisihnya tidak memuat nol. Cluster bootstrap: 1.000 resampel, klaster 10 frame berurutan.</p></div>
+<div class="fig"><h3 style="font-size:20px;margin:0 0 6px">Pembeda yang tersisa: biaya komputasi</h3><div id="c-cost"></div><p class="cap">SwinV2-T sekitar 3,6 kali lebih lambat daripada DeiT III-S tanpa skor lebih tinggi. Perbedaan biaya bercampur dengan ukuran input (Swin V2 memakai 256 px, dua model lain 224 px).</p></div>
+</div></section>
+
+<section class="s" id="galat"><div class="wrap">
+<h2>Pembahasan: kesalahan terbesar terjadi di antara golongan truk yang bertetangga</h2>
+<p class="lead">Golongan dibedakan oleh jumlah gandar, yang sering tidak terlihat pada crop kecil. Median sisi pendek crop hanya 23 piksel (G1) sampai 63 piksel (G5).</p>
+<div class="two"><div class="fig"><div id="c-cm"></div></div><div class="note" id="c-cm-note"></div></div>
+<div class="fig"><h3 style="font-size:20px;margin:0 0 6px">Recall menurut ukuran crop</h3><div id="c-recall"></div></div><div class="note flat"><div><b>Temuan</b><p id="c-recall-note"></p></div><div><b>Perhatian</b><p>Crop besar bisa berasal dari jalur atau sudut kamera yang berbeda, sehingga ukuran bercampur dengan faktor lain.</p></div></div>
+</div></section>
+
+<section class="s" id="kelas"><div class="wrap">
+<h2>Data sangat timpang, tetapi pembobotan kelas menggeser kesalahan, bukan menghilangkannya</h2>
+<p class="lead">Dari 34.408 kendaraan, 60,26% adalah G1 dan hanya 1,20% G4. Model yang selalu menjawab G1 sudah benar sekitar 60%, sehingga akurasi menyesatkan dan macro-F1 dipakai sebagai metrik utama.</p>
+<div class="fig"><h3 style="font-size:20px;margin:0 0 6px">Distribusi kendaraan per golongan</h3><div id="c-kelas"></div></div><div class="fig"><h3 style="font-size:20px;margin:0 0 6px">Dengan dan tanpa pembobotan kelas</h3><div id="c-bobot"></div></div>
+<p class="cap" style="max-width:820px;color:var(--mut);font-size:15px">Bobot kelas 0,34 (G1) sampai 16,45 (G4). Kesalahan G2 → G3 naik dari 106 menjadi 246 kasus, dan presisi G4 turun dari 0,67 ke 0,56. Hanya diuji pada ConvNeXt-T; penjelasan penyebab masih dugaan.</p>
+</div></section>
+
+
+<section class="s" id="kesimpulan"><div class="wrap">
+<h2>Kesimpulan: skor tidak membedakan model, biaya yang membedakan</h2>
+<ol class="steps">
+<li><b>Perbandingan model.</b> Pada data dan resep ini, ketiga model tidak dapat dibedakan dalam macro-F1 (semua interval selisih memuat nol). Bila skor setara, DeiT III-S memiliki latensi terendah dan jumlah parameter paling sedikit, tetapi catatan perbedaan input (224 vs 256 px) tetap berlaku.</li>
+<li><b>Baseline.</b> Selisih terhadap baseline ukuran kotak (+0,51) jauh melampaui ketidakpastian, sehingga model memakai informasi visual di luar ukuran kotak.</li>
+<li><b>Pembatas utama.</b> Kesalahan terkonsentrasi pada golongan truk bertetangga dan menurun pada crop yang lebih besar. Ini konsisten dengan resolusi sebagai pembatas, belum terbukti sebagai penyebab.</li>
+<li><b>Pembobotan kelas.</b> Tidak meningkatkan macro-F1 pada ConvNeXt-T; kesalahan berpindah antar golongan.</li>
+</ol>
+<div class="warn"><b>Batasan.</b> Hanya klasifikasi crop dari kotak anotasi, satu dataset dari satu kamera, tiga model kecil dengan bobot awal ImageNet-1k, satu resep latih tanpa penyetelan hiperparameter, dan G4 hanya 37 crop pada data uji. <b>Saran lanjutan:</b> resolusi input yang sama untuk semua model, dataset dari beberapa kamera, dan pelabelan identitas kendaraan untuk memeriksa kebocoran secara langsung.</div>
+</div></section>
+
+<section class="s" id="reproduksi"><div class="wrap">
+<h2>Cara mereproduksi</h2>
+<ol class="steps">
+<li><b>Dataset.</b> Unduh <code>InaTRC_Indonesia_Toll_Road_Vehicle_Classification_Dataset.zip</code> dari <a href="https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041/releases">GitHub Release repositori ini</a> (atau dari sumber asli: Mendeley Data, DOI 10.17632/kddgphck3b.1, CC BY 4.0). Detail di <code>data/README.md</code>.</li>
+<li><b>Buka notebook di Google Colab</b> dengan GPU (hasil dijalankan pada Tesla T4): <a href="https://colab.research.google.com/github/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041/blob/main/notebooks/UAS_ACV_InaTRC.ipynb">buka di Colab</a>. Pada bagian 2, notebook mencari zip dataset di <code>/content</code> atau folder Drive proyek, dan jika tidak ada, meminta Anda mengunggahnya.</li>
+<li><b>Jalankan semua sel.</b> Seed dan konfigurasi tetap (<code>SEEDS = [0, 1, 2]</code>, 8 epoch, batch 64, AdamW lr 1e-4, weight decay 0,05). Waktu latih per run pada T4: 12,1 menit (DeiT III-S), 17,0 menit (ConvNeXt-T), 38,6 menit (SwinV2-T); tiap model dilatih dengan tiga seed.</li>
+</ol>
+<pre>python 3.13 · torch 2.14.1 (CUDA 13.0) · timm 1.0.31 · scikit-learn 1.6.1 · numpy 2.4.6 · pandas 2.2.3
+convnext_tiny.fb_in1k · deit3_small_patch16_224.fb_in1k · swinv2_tiny_window8_256.ms_in1k</pre>
+<div class="warn"><b>Bobot model tidak disimpan.</b> Notebook menyimpan prediksi dan metrik, bukan bobot hasil latih, sehingga demo prediksi memerlukan pelatihan ulang.</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div><b style="color:var(--ink)">AHMAD MUZANNI · 251012000041</b><br>Magister Teknik Informatika, Universitas Pamulang</div>
+<div>Dataset: Chasanah dkk. (2025). InaTRC. Mendeley Data V1, doi:10.17632/kddgphck3b.1 (CC BY 4.0).<br>Kode dan hasil analisis: MIT. Halaman ini dihasilkan dari output notebook.</div>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){var t=document.getElementById("leak-rows");if(!t)return;
+function f(x){return x.toFixed(3).replace(".",",")}
+window.D.leak.bandingan.forEach(function(r){var d=r.r-r.b,tr=document.createElement("tr");tr.innerHTML="<td>"+r.m+"</td><td>"+f(r.r)+" ["+f(r.rl)+" ; "+f(r.rh)+"]</td><td>"+f(r.b)+" ["+f(r.bl)+" ; "+f(r.bh)+"]</td><td>"+(d<0?"−":"+")+f(Math.abs(d))+"</td>";t.appendChild(tr)})})();
+</script>
+</body>
+</html>
