@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Jika Anda memakai repositori ini, mohon kutip sebagai berikut."
+title: "Perbandingan ConvNeXt, DeiT III, dan Swin V2 pada Klasifikasi Golongan Kendaraan Gerbang Tol pada Dataset InaTRC"
+type: software
+authors:
+  - family-names: Muzanni
+    given-names: Ahmad
+    affiliation: "Magister Teknik Informatika, Universitas Pamulang"
+license: MIT
+repository-code: "https://github.com/Muzanni23/UAS-ACV_Perbandingan-ConvNeXt-DeiT-III-Swin-V2_InaTRC_AHMAD_MUZANNI-251012000041"
+keywords: [computer vision, ConvNeXt, DeiT III, Swin Transformer V2, InaTRC, klasifikasi kendaraan]
